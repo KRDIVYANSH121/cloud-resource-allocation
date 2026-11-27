@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="480" viewBox="0 0 740 480">
+<style>text { font-family: "Times New Roman", Times, serif; }</style>
+<text x="370.0" y="32.0" font-family="Times New Roman, serif" font-size="15.0" font-weight="bold" fill="#222222" text-anchor="middle">Asymptotic Scaling Regimes: Dynamic Programming vs. Modified Greedy</text>
+<rect x="90.0" y="60.0" width="610.0" height="345.0" fill="#FAFAFA" stroke="#E5E5E5" stroke-width="1.0"/>
+<line x1="90.0" y1="405.0" x2="700.0" y2="405.0" stroke="#EAEAEA" stroke-width="1.0" stroke-dasharray="4,4" stroke-linecap="round"/>
+<line x1="85.0" y1="405.0" x2="90.0" y2="405.0" stroke="#444444" stroke-width="1.2" stroke-linecap="round"/>
+<text x="80.0" y="409.0" font-family="Times New Roman, serif" font-size="10.0" font-weight="normal" fill="#444444" text-anchor="end">0.01 ms</text>
+<line x1="90.0" y1="338.3" x2="700.0" y2="338.3" stroke="#EAEAEA" stroke-width="1.0" stroke-dasharray="4,4" stroke-linecap="round"/>
+<line x1="85.0" y1="338.3" x2="90.0" y2="338.3" stroke="#444444" stroke-width="1.2" stroke-linecap="round"/>
+<text x="80.0" y="342.3" font-family="Times New Roman, serif" font-size="10.0" font-weight="normal" fill="#444444" text-anchor="end">0.1 ms</text>
+<line x1="90.0" y1="271.7" x2="700.0" y2="271.7" stroke="#EAEAEA" stroke-width="1.0" stroke-dasharray="4,4" stroke-linecap="round"/>
+<line x1="85.0" y1="271.7" x2="90.0" y2="271.7" stroke="#444444" stroke-width="1.2" stroke-linecap="round"/>
+<text x="80.0" y="275.7" font-family="Times New Roman, serif" font-size="10.0" font-weight="normal" fill="#444444" text-anchor="end">1 ms</text>
+<line x1="90.0" y1="205.0" x2="700.0" y2="205.0" stroke="#EAEAEA" stroke-width="1.0" stroke-dasharray="4,4" stroke-linecap="round"/>
+<line x1="85.0" y1="205.0" x2="90.0" y2="205.0" stroke="#444444" stroke-width="1.2" stroke-linecap="round"/>
+<text x="80.0" y="209.0" font-family="Times New Roman, serif" font-size="10.0" font-weight="normal" fill="#444444" text-anchor="end">10 ms</text>
+<line x1="90.0" y1="138.4" x2="700.0" y2="138.4" stroke="#EAEAEA" stroke-width="1.0" stroke-dasharray="4,4" stroke-linecap="round"/>
+<line x1="85.0" y1="138.4" x2="90.0" y2="138.4" stroke="#444444" stroke-width="1.2" stroke-linecap="round"/>
+<text x="80.0" y="142.4" font-family="Times New Roman, serif" font-size="10.0" font-weight="normal" fill="#444444" text-anchor="end">100 ms</text>
+<line x1="90.0" y1="71.7" x2="700.0" y2="71.7" stroke="#EAEAEA" stroke-width="1.0" stroke-dasharray="4,4" stroke-linecap="round"/>
+<line x1="85.0" y1="71.7" x2="90.0" y2="71.7" stroke="#444444" stroke-width="1.2" stroke-linecap="round"/>
+<text x="80.0" y="75.7" font-family="Times New Roman, serif" font-size="10.0" font-weight="normal" fill="#444444" text-anchor="end">1 s</text>
+<line x1="157.9" y1="60.0" x2="157.9" y2="405.0" stroke="#EAEAEA" stroke-width="1.0" stroke-dasharray="4,4" stroke-linecap="round"/>
+<line x1="157.9" y1="405.0" x2="157.9" y2="410.0" stroke="#444444" stroke-width="1.2" stroke-linecap="round"/>
+<text x="157.9" y="425.0" font-family="Times New Roman, serif" font-size="10.0" font-weight="normal" fill="#444444" text-anchor="middle">10²</text>
+<line x1="328.6" y1="60.0" x2="328.6" y2="405.0" stroke="#EAEAEA" stroke-width="1.0" stroke-dasharray="4,4" stroke-linecap="round"/>
+<line x1="328.6" y1="405.0" x2="328.6" y2="410.0" stroke="#444444" stroke-width="1.2" stroke-linecap="round"/>
+<text x="328.6" y="425.0" font-family="Times New Roman, serif" font-size="10.0" font-weight="normal" fill="#444444" text-anchor="middle">10³</text>
+<line x1="499.3" y1="60.0" x2="499.3" y2="405.0" stroke="#EAEAEA" stroke-width="1.0" stroke-dasharray="4,4" stroke-linecap="round"/>
+<line x1="499.3" y1="405.0" x2="499.3" y2="410.0" stroke="#444444" stroke-width="1.2" stroke-linecap="round"/>
+<text x="499.3" y="425.0" font-family="Times New Roman, serif" font-size="10.0" font-weight="normal" fill="#444444" text-anchor="middle">10⁴</text>
+<line x1="669.9" y1="60.0" x2="669.9" y2="405.0" stroke="#EAEAEA" stroke-width="1.0" stroke-dasharray="4,4" stroke-linecap="round"/>
+<line x1="669.9" y1="405.0" x2="669.9" y2="410.0" stroke="#444444" stroke-width="1.2" stroke-linecap="round"/>
+<text x="669.9" y="425.0" font-family="Times New Roman, serif" font-size="10.0" font-weight="normal" fill="#444444" text-anchor="middle">10⁵</text>
+<text x="395.0" y="451.0" font-family="Times New Roman, serif" font-size="12.0" font-weight="bold" fill="#222222" text-anchor="middle">Problem Dimension n (Number of VM Requests / Jobs)</text>
+<text x="26.0" y="232.5" font-family="Times New Roman, serif" font-size="12.0" font-weight="bold" fill="#222222" text-anchor="middle">Execution Time (ms, log-log scale)</text>
+<line x1="106.5" y1="209.9" x2="157.9" y2="194.2" stroke="#0072B2" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="157.9" y1="194.2" x2="209.3" y2="175.3" stroke="#0072B2" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="209.3" y1="175.3" x2="277.2" y2="148.9" stroke="#0072B2" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="277.2" y1="148.9" x2="328.6" y2="134.8" stroke="#0072B2" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="328.6" y1="134.8" x2="380.0" y2="115.2" stroke="#0072B2" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="380.0" y1="115.2" x2="447.9" y2="89.0" stroke="#0072B2" stroke-width="2.2" stroke-linecap="round"/>
+<circle cx="106.5" cy="209.9" r="4.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="157.9" cy="194.2" r="4.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="209.3" cy="175.3" r="4.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="277.2" cy="148.9" r="4.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="328.6" cy="134.8" r="4.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="380.0" cy="115.2" r="4.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="447.9" cy="89.0" r="4.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+<line x1="157.9" y1="364.7" x2="328.6" y2="305.9" stroke="#D55E00" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="328.6" y1="305.9" x2="447.9" y2="249.5" stroke="#D55E00" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="447.9" y1="249.5" x2="499.3" y2="227.1" stroke="#D55E00" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="499.3" y1="227.1" x2="618.6" y2="167.0" stroke="#D55E00" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="618.6" y1="167.0" x2="669.9" y2="138.8" stroke="#D55E00" stroke-width="2.2" stroke-linecap="round"/>
+<circle cx="157.9" cy="364.7" r="4.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="328.6" cy="305.9" r="4.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="447.9" cy="249.5" r="4.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="499.3" cy="227.1" r="4.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="618.6" cy="167.0" r="4.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="669.9" cy="138.8" r="4.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+<line x1="157.9" y1="350.3" x2="277.2" y2="316.7" stroke="#009E73" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="277.2" y1="316.7" x2="328.6" y2="294.4" stroke="#009E73" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="328.6" y1="294.4" x2="447.9" y2="234.1" stroke="#009E73" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="447.9" y1="234.1" x2="499.3" y2="218.8" stroke="#009E73" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="499.3" y1="218.8" x2="618.6" y2="145.0" stroke="#009E73" stroke-width="2.2" stroke-linecap="round"/>
+<circle cx="157.9" cy="350.3" r="4.5" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="277.2" cy="316.7" r="4.5" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="328.6" cy="294.4" r="4.5" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="447.9" cy="234.1" r="4.5" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="499.3" cy="218.8" r="4.5" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+<circle cx="618.6" cy="145.0" r="4.5" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+<line x1="209.3" y1="358.4" x2="580.7" y2="194.1" stroke="#888888" stroke-width="1.5" stroke-dasharray="4,4" stroke-linecap="round"/>
+<text x="588.7" y="194.1" font-family="Times New Roman, serif" font-size="9.5" font-weight="normal" fill="#666666" text-anchor="start">O(n log n) slope</text>
+<rect x="110.0" y="75.0" width="230.0" height="104.0" fill="#FFFFFF" stroke="#CCCCCC" stroke-width="1.0"/>
+<line x1="122.0" y1="89.0" x2="146.0" y2="89.0" stroke="#0072B2" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="134.0" cy="89.0" r="4.0" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="156.0" y="93.0" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#222222" text-anchor="start">0/1 Knapsack DP (W=2000 fixed)</text>
+<line x1="122.0" y1="109.0" x2="146.0" y2="109.0" stroke="#D55E00" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="134.0" cy="109.0" r="4.0" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="156.0" y="113.0" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#222222" text-anchor="start">Modified Greedy: O(n log n)</text>
+<line x1="122.0" y1="129.0" x2="146.0" y2="129.0" stroke="#009E73" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="134.0" cy="129.0" r="4.0" fill="#009E73" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="156.0" y="133.0" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#222222" text-anchor="start">WIS DP: O(n log n)</text>
+<line x1="122.0" y1="149.0" x2="146.0" y2="149.0" stroke="#888888" stroke-width="2.0" stroke-dasharray="4,4" stroke-linecap="round"/>
+<text x="156.0" y="153.0" font-family="Times New Roman, serif" font-size="10.5" font-weight="normal" fill="#222222" text-anchor="start">Theoretical Reference Slope</text>
+</svg>

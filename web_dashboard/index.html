@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Resource Allocation · Project P5 Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121931;
+      --surface-2: #182242;
+      --border: #26335d;
+      --text: #e6ecff;
+      --muted: #94a3c8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #16224a, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(18, 25, 49, 0.88);
+      backdrop-filter: blur(12px);
+      padding: 18px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      font-weight: 600;
+    }
+    .card-sub {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin: -6px 0 14px;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    .checkbox-field {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 39px;
+      cursor: pointer;
+    }
+    .checkbox-field input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .checkbox-field span {
+      font-size: 0.86rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .run-btn {
+      padding: 10px 18px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #061024;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      width: 100%;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .run-btn:hover { opacity: 0.92; }
+    .run-btn:active { transform: scale(0.98); }
+    .run-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(38, 51, 93, 0.7);
+    }
+    .preset-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .alert-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: 1px solid;
+    }
+    .alert-error {
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
+    .alert-warn {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+    .alert-info {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #bae6fd;
+    }
+    .alert-close {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi .label { font-size: 0.78rem; color: var(--muted); }
+    .kpi .value { font-size: 1.42rem; font-weight: 700; margin-top: 4px; }
+    .kpi .sub { font-size: 0.8rem; color: var(--accent); margin-top: 3px; }
+    .table-wrap {
+      overflow-x: auto;
+      width: 100%;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    tr:hover td { background: rgba(56, 189, 248, 0.05); }
+    tr.clickable-row { cursor: pointer; }
+    tr.row-selected td {
+      background: rgba(56, 189, 248, 0.14);
+      border-bottom-color: rgba(56, 189, 248, 0.45);
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-green { background: rgba(52, 211, 153, 0.16); color: var(--green); }
+    .badge-amber { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
+    .badge-red { background: rgba(248, 113, 113, 0.16); color: var(--red); }
+    .badge-blue { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+    .badge-purple { background: rgba(129, 140, 248, 0.18); color: #c7d2fe; }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #0c1226;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.25s ease;
+    }
+    .solver-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .solver-bar-row {
+      display: grid;
+      grid-template-columns: 200px 1fr 86px;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.84rem;
+    }
+    .solver-bar-row .bar-track {
+      margin-top: 0;
+      height: 12px;
+    }
+    .solver-bar-val {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+    @media (max-width: 640px) {
+      .solver-bar-row { grid-template-columns: 1fr; gap: 4px; }
+      .solver-bar-val { text-align: left; }
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 960px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    .fig-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 600px) {
+      .fig-grid { grid-template-columns: 1fr; }
+    }
+    .fig-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 14px;
+      color: #0f172a;
+    }
+    .fig-card h3 {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      color: #1e293b;
+      word-break: break-word;
+    }
+    .fig-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .gantt-wrap {
+      overflow-x: auto;
+      background: #0c1226;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+    .fail-list {
+      margin: 12px 0 0;
+      padding-left: 20px;
+      color: #fecaca;
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Cloud Resource Allocation · Project P5</h1>
+      <p>Interactive Solver Lab, Brute-Force Oracle Verification &amp; Empirical Benchmark Analytics</p>
+    </div>
+    <nav id="main-tablist" class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button id="tab-track-a" class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="track-a" tabindex="0" onclick="switchTab('track-a', this)">Track A: VM Knapsack</button>
+      <button id="tab-track-b" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="track-b" tabindex="-1" onclick="switchTab('track-b', this)">Track B: Interval Scheduling</button>
+      <button id="tab-oracle" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="oracle" tabindex="-1" onclick="switchTab('oracle', this)">Oracle Verification</button>
+      <button id="tab-figures" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="figures" tabindex="-1" onclick="switchTab('figures', this)">Experiments &amp; Figures</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="status-announcer" class="sr-only" aria-live="polite"></div>
+
+    <!-- TRACK A -->
+    <section id="track-a" class="panel active" role="tabpanel" aria-labelledby="tab-track-a">
+      <div id="a-alert" role="alert" style="display: none;"></div>
+      <div class="card">
+        <h2>Track A: Spatial Capacity Packing (0/1 &amp; Fractional Knapsack)</h2>
+        <div class="controls">
+          <div>
+            <label for="a-n">VM Requests (n)</label>
+            <input id="a-n" type="number" min="1" max="200" value="15" />
+          </div>
+          <div>
+            <label for="a-cap">Capacity W (blank = auto)</label>
+            <input id="a-cap" type="number" min="0" max="50000" placeholder="Auto (50% demand)" />
+          </div>
+          <div>
+            <label for="a-dist">Distribution</label>
+            <select id="a-dist">
+              <option value="uncorrelated">Uncorrelated</option>
+              <option value="weakly_correlated">Weakly Correlated</option>
+              <option value="strongly_correlated" selected>Strongly Correlated</option>
+              <option value="inverse_strongly_correlated">Inverse Strongly Correlated</option>
+              <option value="subset_sum">Subset Sum</option>
+            </select>
+          </div>
+          <div>
+            <label for="a-eps">FPTAS Epsilon (&epsilon; &ge; 0.01)</label>
+            <input id="a-eps" type="number" min="0.01" max="0.99" step="0.01" value="0.1" />
+          </div>
+          <div>
+            <label for="a-seed">Random Seed</label>
+            <input id="a-seed" type="number" value="42" />
+          </div>
+          <div>
+            <button id="a-run-btn" class="run-btn" type="button" onclick="runTrackA()">Run Track A Solvers</button>
+          </div>
+        </div>
+        <div class="preset-row">
+          <span class="preset-label">Pathological Presets:</span>
+          <button class="btn-secondary" type="button" onclick="applyTrackAPreset('strong')">Strong Correlation Trap</button>
+          <button class="btn-secondary" type="button" onclick="applyTrackAPreset('inverse_strong')">Inverse Strongly Correlated</button>
+          <button class="btn-secondary" type="button" onclick="applyTrackAPreset('subset')">Subset-Sum Hard</button>
+          <button class="btn-secondary" type="button" onclick="applyTrackAPreset('zero_cap')">Zero Capacity (W = 0)</button>
+        </div>
+        <p class="card-sub" style="margin: 10px 0 0;">
+          Guardrails: Brute-Force runs for <code>n &le; 18</code>; Branch &amp; Bound runs for <code>n &le; 35</code> (skipped when <code>n &gt; 35</code> to prevent exponential correlated blowup); FPTAS enforces <code>0.01 &le; &epsilon; &lt; 1</code> and <code>n&sup2;/&epsilon; &le; 1,000,000</code>.
+        </p>
+      </div>
+
+      <div id="a-kpis" class="kpi-grid"></div>
+
+      <div class="card">
+        <h2>Normalized Value Comparison (Relative to Fractional LP / Optimal)</h2>
+        <div id="a-bars" class="solver-bars"></div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h2>Solver Comparison (Click a Row to Inspect Allocations)</h2>
+          <div id="a-solvers-table" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <h2 id="a-items-heading">VM Requests (0/1 Knapsack 2D DP Highlighted)</h2>
+          <div id="a-items-table" class="table-wrap" style="max-height: 440px; overflow-y: auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRACK B -->
+    <section id="track-b" class="panel" role="tabpanel" aria-labelledby="tab-track-b">
+      <div id="b-alert" role="alert" style="display: none;"></div>
+      <div class="card">
+        <h2>Track B: Temporal Conflict Scheduling &amp; Multi-Machine Partitioning</h2>
+        <div class="controls">
+          <div>
+            <label for="b-n">Jobs (n)</label>
+            <input id="b-n" type="number" min="1" max="100" value="16" />
+          </div>
+          <div>
+            <label for="b-dist">Workload Distribution</label>
+            <select id="b-dist">
+              <option value="uniform" selected>Uniform</option>
+              <option value="bursty">Bursty</option>
+              <option value="pareto">Pareto (Heavy-Tailed)</option>
+              <option value="correlated">Duration-Correlated</option>
+            </select>
+          </div>
+          <div>
+            <label for="b-seed">Random Seed</label>
+            <input id="b-seed" type="number" value="42" />
+          </div>
+          <div>
+            <label for="b-unweighted">Weight Mode</label>
+            <label class="checkbox-field" for="b-unweighted">
+              <input id="b-unweighted" type="checkbox" />
+              <span>Unweighted (w = 1, EFT Opt)</span>
+            </label>
+          </div>
+          <div>
+            <label for="b-gantt-solver">Gantt Overlay Solver</label>
+            <select id="b-gantt-solver" onchange="renderTrackBGantt()">
+              <option value="dp" selected>Exact WIS DP</option>
+              <option value="eft">Greedy: EFT</option>
+              <option value="mwf">Greedy: MWF</option>
+              <option value="sdf">Greedy: SDF</option>
+              <option value="density">Greedy: Density</option>
+              <option value="est">Greedy: EST</option>
+              <option value="brute_force">Brute-Force Oracle</option>
+            </select>
+          </div>
+          <div>
+            <button id="b-run-btn" class="run-btn" type="button" onclick="runTrackB()">Run Track B Solvers</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="b-kpis" class="kpi-grid"></div>
+
+      <div class="card">
+        <h2 id="b-gantt-heading">Interactive Single-Machine Gantt Schedule (Green = Selected, Slate = Rejected)</h2>
+        <div id="b-gantt" class="gantt-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>Multi-Machine Interval Partitioning Swimlanes (Minimum Hosts = Clique Depth d)</h2>
+        <div id="b-partitioning" class="gantt-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>Solver Comparison (O(n log n) DP vs Greedy Rules)</h2>
+        <div id="b-solvers-table" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- ORACLE VERIFICATION -->
+    <section id="oracle" class="panel" role="tabpanel" aria-labelledby="tab-oracle">
+      <div id="v-alert" role="alert" style="display: none;"></div>
+      <div class="card">
+        <h2>Automated Brute-Force Oracle Verification (n &le; 18)</h2>
+        <p class="card-sub">
+          Compares Track A (2D DP, 1D DP, Branch &amp; Bound, FPTAS, Greedies, LP) and Track B (WIS DP, Greedies, Partitioning) against exhaustive 2<sup>n</sup> brute-force oracles across all synthetic distributions.
+        </p>
+        <div class="controls">
+          <div>
+            <label for="v-inst">Instances per Distribution</label>
+            <input id="v-inst" type="number" min="1" max="20" value="5" />
+          </div>
+          <div>
+            <label for="v-maxn">Max n</label>
+            <input id="v-maxn" type="number" min="1" max="18" value="12" />
+          </div>
+          <div>
+            <label for="v-seed">Base Seed</label>
+            <input id="v-seed" type="number" value="42" />
+          </div>
+          <div>
+            <button id="v-run-btn" class="run-btn" type="button" onclick="runVerify()">Run Oracle Verification</button>
+          </div>
+        </div>
+      </div>
+      <div id="v-result" class="card" style="display: none;"></div>
+    </section>
+
+    <!-- EXPERIMENTS & FIGURES -->
+    <section id="figures" class="panel" role="tabpanel" aria-labelledby="tab-figures">
+      <div id="exp-alert" role="alert" style="display: none;"></div>
+      <div class="card">
+        <h2>Empirical Statistical Summary &amp; Scaling Curve Fits</h2>
+        <p class="card-sub">
+          Loaded live from <code>data/experiments/summary_statistics.json</code>, <code>data/benchmarks/scaling_benchmarks.json</code>, and canonical <code>paper/figures/*.svg</code>.
+        </p>
+        <div id="exp-summary" class="kpi-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Empirical Scaling Curve Fits (data.scaling)</h2>
+        <div id="exp-scaling-table" class="table-wrap"></div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h2>Track A Multi-Distribution Optimality Gaps &amp; Significance</h2>
+          <div id="exp-track-a-table" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <h2>Track B Greedy Match Rates &amp; Gaps</h2>
+          <div id="exp-track-b-table" class="table-wrap"></div>
+        </div>
+      </div>
+
+      <div id="figures-gallery" class="fig-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    let lastTrackAData = null;
+    let activeTrackASolverKey = 'dp';
+    let lastTrackBData = null;
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function announceStatus(message) {
+      const el = document.getElementById('status-announcer');
+      if (el) {
+        el.textContent = String(message ?? '');
+      }
+    }
+
+    function showAlert(containerId, message, kind = 'error') {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const cls = kind === 'warn' ? 'alert-warn' : (kind === 'info' ? 'alert-info' : 'alert-error');
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div class="alert-banner ${cls}">
+          <span>${escapeHtml(message)}</span>
+          <button type="button" class="alert-close" aria-label="Dismiss alert" onclick="clearAlert('${escapeHtml(containerId)}')">&times;</button>
+        </div>
+      `;
+      announceStatus(message);
+    }
+
+    function clearAlert(containerId) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.style.display = 'none';
+      box.innerHTML = '';
+    }
+
+    function setButtonLoading(btnId, isLoading, loadingText) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      if (!btn.dataset.origText) {
+        btn.dataset.origText = btn.textContent;
+      }
+      btn.disabled = Boolean(isLoading);
+      btn.setAttribute('aria-busy', isLoading ? 'true' : 'false');
+      btn.textContent = isLoading ? loadingText : btn.dataset.origText;
+    }
+
+    function formatUs(ns) {
+      const num = Number(ns);
+      if (!Number.isFinite(num)) return 'N/A';
+      return `${(num / 1000).toFixed(2)} &mu;s`;
+    }
+
+    function formatMs(ms) {
+      const num = Number(ms);
+      if (!Number.isFinite(num)) return 'N/A';
+      return `${num.toFixed(3)} ms`;
+    }
+
+    function formatPValue(p) {
+      const num = Number(p);
+      if (!Number.isFinite(num)) return 'N/A';
+      if (num === 0) return '< 1e-12';
+      if (num < 0.001) return num.toExponential(2);
+      return num.toFixed(4);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+        b.setAttribute('tabindex', '-1');
+      });
+      const panel = document.getElementById(id);
+      if (panel) panel.classList.add('active');
+      if (btn) {
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        btn.setAttribute('tabindex', '0');
+      }
+      announceStatus(`Switched to ${btn ? btn.textContent : id}`);
+    }
+
+    function initTabKeyboard() {
+      const tablist = document.getElementById('main-tablist');
+      if (!tablist) return;
+      const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+      tablist.addEventListener('keydown', function (event) {
+        const currentIdx = tabs.indexOf(document.activeElement);
+        if (currentIdx === -1) return;
+        let nextIdx = -1;
+        if (event.key === 'ArrowRight') nextIdx = (currentIdx + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIdx = (currentIdx - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIdx = 0;
+        else if (event.key === 'End') nextIdx = tabs.length - 1;
+        if (nextIdx !== -1) {
+          event.preventDefault();
+          const targetTab = tabs[nextIdx];
+          targetTab.focus();
+          const targetPanelId = targetTab.getAttribute('aria-controls');
+          if (targetPanelId) switchTab(targetPanelId, targetTab);
+        }
+      });
+    }
+
+    function applyTrackAPreset(preset) {
+      const nEl = document.getElementById('a-n');
+      const capEl = document.getElementById('a-cap');
+      const distEl = document.getElementById('a-dist');
+      const seedEl = document.getElementById('a-seed');
+      if (preset === 'strong') {
+        nEl.value = '20';
+        capEl.value = '';
+        distEl.value = 'strongly_correlated';
+        seedEl.value = '42';
+      } else if (preset === 'inverse_strong') {
+        nEl.value = '20';
+        capEl.value = '';
+        distEl.value = 'inverse_strongly_correlated';
+        seedEl.value = '42';
+      } else if (preset === 'subset') {
+        nEl.value = '18';
+        capEl.value = '';
+        distEl.value = 'subset_sum';
+        seedEl.value = '137';
+      } else if (preset === 'zero_cap') {
+        nEl.value = '8';
+        capEl.value = '0';
+        distEl.value = 'uncorrelated';
+        seedEl.value = '42';
+      }
+      runTrackA();
+    }
+
+    function selectTrackASolver(key) {
+      if (!lastTrackAData) return;
+      activeTrackASolverKey = key;
+      renderTrackATables();
+    }
+
+    function renderTrackATables() {
+      if (!lastTrackAData) return;
+      const data = lastTrackAData;
+      const results = data.results || [];
+      let activeSolver = results.find(r => r.key === activeTrackASolverKey);
+      if (!activeSolver) {
+        activeSolver = results.find(r => r.key === 'dp') || results[0];
+        activeTrackASolverKey = activeSolver ? activeSolver.key : 'dp';
+      }
+      const activeSet = new Set((activeSolver && activeSolver.selected_ids) || []);
+      const fracAllocs = (activeSolver && activeSolver.fractional_allocations) || {};
+      const isFractional = activeSolver && activeSolver.key === 'fractional';
+
+      const rows = results.map(r => {
+        const isSelected = r.key === activeTrackASolverKey;
+        let gapBadge;
+        if (r.key === 'fractional') {
+          const lpGap = r.fractional_gap_pct ?? data.fractional_gap_pct ?? 0;
+          gapBadge = `<span class="badge badge-blue">LP Upper (+${Number(lpGap).toFixed(3)}%)</span>`;
+        } else if (r.gap_pct === 0) {
+          gapBadge = '<span class="badge badge-green">0.000% (Opt)</span>';
+        } else {
+          gapBadge = `<span class="badge badge-amber">${Number(r.gap_pct).toFixed(3)}%</span>`;
+        }
+        return `
+          <tr class="clickable-row ${isSelected ? 'row-selected' : ''}" tabindex="0" onclick="selectTrackASolver('${escapeHtml(r.key)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTrackASolver('${escapeHtml(r.key)}');}">
+            <td><strong>${escapeHtml(r.label)}</strong></td>
+            <td>${Number(r.total_value).toFixed(2)}</td>
+            <td>${escapeHtml(r.total_demand)} / ${escapeHtml(data.capacity)}</td>
+            <td>${gapBadge}</td>
+            <td>${formatUs(r.execution_time_ns)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const skippedNotes = [];
+      const skippedObj = data.skipped_solvers || {};
+      if (!results.some(r => r.key === 'branch_and_bound') && Number(data.n) > 35) {
+        skippedNotes.push(
+          skippedObj.branch_and_bound || 'Branch & Bound skipped for n > 35 (exponential worst-case on correlated instances)'
+        );
+      }
+      if (!results.some(r => r.key === 'brute_force') && Number(data.n) > 18) {
+        skippedNotes.push(
+          skippedObj.brute_force || 'Brute-Force Oracle skipped for n > 18 (2^n exhaustive oracle)'
+        );
+      }
+      const skippedHtml = skippedNotes.length > 0
+        ? `<p class="card-sub" style="margin: 10px 0 0;">${escapeHtml(skippedNotes.join(' \u00b7 '))}</p>`
+        : '';
+
+      document.getElementById('a-solvers-table').innerHTML = `
+        <table>
+          <thead><tr><th>Algorithm</th><th>Total Value</th><th>Demand</th><th>Gap vs DP</th><th>Runtime</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        ${skippedHtml}
+      `;
+
+      const headingEl = document.getElementById('a-items-heading');
+      if (headingEl && activeSolver) {
+        headingEl.textContent = `VM Requests (${activeSolver.label} Highlighted)`;
+      }
+
+      const itemRows = (data.requests || []).map(req => {
+        const picked = activeSet.has(req.id);
+        let statusBadge;
+        if (isFractional) {
+          const ratio = Number(fracAllocs[String(req.id)] ?? (picked ? 1 : 0));
+          if (ratio >= 0.9999) {
+            statusBadge = '<span class="badge badge-green">100% Admitted</span>';
+          } else if (ratio > 0.0001) {
+            statusBadge = `<span class="badge badge-purple">${(ratio * 100).toFixed(1)}% Split</span>`;
+          } else {
+            statusBadge = '<span class="badge badge-red">Skipped</span>';
+          }
+        } else {
+          statusBadge = picked
+            ? '<span class="badge badge-green">Admitted</span>'
+            : '<span class="badge badge-red">Skipped</span>';
+        }
+        return `
+          <tr>
+            <td>#${escapeHtml(req.id)}</td>
+            <td>${escapeHtml(req.demand)}</td>
+            <td>${escapeHtml(req.value)}</td>
+            <td>${escapeHtml(req.density)}</td>
+            <td>${statusBadge}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('a-items-table').innerHTML = `
+        <table>
+          <thead><tr><th>VM ID</th><th>Demand (w)</th><th>Value (v)</th><th>v/w</th><th>Allocation</th></tr></thead>
+          <tbody>${itemRows}</tbody>
+        </table>
+      `;
+    }
+
+    async function runTrackA() {
+      clearAlert('a-alert');
+      setButtonLoading('a-run-btn', true, 'Running Track A...');
+      try {
+        const capRaw = document.getElementById('a-cap').value.trim();
+        const epsRaw = document.getElementById('a-eps').value.trim();
+        const payload = {
+          n: Number(document.getElementById('a-n').value),
+          capacity: capRaw !== '' ? Number(capRaw) : null,
+          distribution: document.getElementById('a-dist').value,
+          epsilon: epsRaw !== '' ? Number(epsRaw) : 0.1,
+          seed: Number(document.getElementById('a-seed').value),
+        };
+        const res = await fetch('/api/track-a', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert('a-alert', data.error || `Request failed (${res.status})`, 'error');
+          return;
+        }
+
+        lastTrackAData = data;
+        const results = data.results || [];
+        const dp = results.find(r => r.key === 'dp') || results[0];
+        const mod = results.find(r => r.key === 'modified_greedy') || dp;
+        const frac = results.find(r => r.key === 'fractional') || dp;
+        const utilPct = Math.max(0, Math.min(100, Number(dp.utilization_pct || 0)));
+        const lpGap = data.fractional_gap_pct ?? frac.fractional_gap_pct ?? 0;
+        const splitCount = Object.values(frac.fractional_allocations || {}).filter(v => v > 0 && v < 1).length;
+
+        document.getElementById('a-kpis').innerHTML = `
+          <div class="kpi">
+            <div class="label">Host Capacity (W)</div>
+            <div class="value">${escapeHtml(data.capacity)}</div>
+            <div class="sub">${escapeHtml(data.n)} VMs &middot; ${escapeHtml(data.distribution)}</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Exact 0/1 DP Value</div>
+            <div class="value">${Number(dp.total_value).toFixed(2)}</div>
+            <div class="sub">${escapeHtml(dp.selected_count)} VMs &middot; ${utilPct.toFixed(1)}% capacity</div>
+            <div class="bar-track" aria-label="Capacity utilization ${utilPct.toFixed(1)} percent"><div class="bar-fill" style="width: ${utilPct}%;"></div></div>
+          </div>
+          <div class="kpi">
+            <div class="label">Modified Greedy (2-Approx) Gap</div>
+            <div class="value">${Number(mod.gap_pct).toFixed(3)}%</div>
+            <div class="sub">Value: ${Number(mod.total_value).toFixed(2)}</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Fractional LP Upper Bound</div>
+            <div class="value">${Number(frac.total_value).toFixed(2)}</div>
+            <div class="sub">Integrality gap: ${Number(lpGap).toFixed(3)}% &middot; ${splitCount} split</div>
+          </div>
+        `;
+
+        const maxVal = Math.max(1e-9, ...results.map(r => Number(r.total_value || 0)));
+        document.getElementById('a-bars').innerHTML = results.map(r => {
+          const pct = Math.max(0, Math.min(100, (Number(r.total_value || 0) / maxVal) * 100));
+          return `
+            <div class="solver-bar-row">
+              <span>${escapeHtml(r.label)}</span>
+              <div class="bar-track"><div class="bar-fill" style="width: ${pct.toFixed(1)}%;"></div></div>
+              <span class="solver-bar-val">${Number(r.total_value).toFixed(2)}</span>
+            </div>
+          `;
+        }).join('');
+
+        renderTrackATables();
+        announceStatus(`Track A completed: optimal DP value ${dp.total_value}`);
+      } catch (err) {
+        showAlert('a-alert', `Network or client error running Track A: ${err.message || err}`, 'error');
+      } finally {
+        setButtonLoading('a-run-btn', false, '');
+      }
+    }
+
+    function renderTrackBGantt() {
+      if (!lastTrackBData) return;
+      const data = lastTrackBData;
+      const jobs = data.jobs || [];
+      if (jobs.length === 0) {
+        document.getElementById('b-gantt').innerHTML = '<p>No jobs to display.</p>';
+        return;
+      }
+
+      const solverSelect = document.getElementById('b-gantt-solver');
+      const requestedKey = solverSelect ? solverSelect.value : 'dp';
+      const activeSolver = (data.results || []).find(r => r.key === requestedKey)
+        || (data.results || []).find(r => r.key === 'dp')
+        || data.results[0];
+
+      const headingEl = document.getElementById('b-gantt-heading');
+      if (headingEl && activeSolver) {
+        headingEl.textContent = `Interactive Single-Machine Gantt (${activeSolver.label} — Green = Selected, Slate = Rejected)`;
+      }
+
+      const activeSet = new Set((activeSolver && activeSolver.selected_ids) || []);
+      const minS = Math.min(...jobs.map(j => j.start));
+      const maxF = Math.max(...jobs.map(j => j.finish));
+      const span = Math.max(1e-6, maxF - minS);
+      const rowH = 24;
+      const topPad = 28;
+      const width = 920;
+      const padL = 74;
+      const padR = 24;
+      const chartW = width - padL - padR;
+      const svgH = jobs.length * rowH + topPad + 12;
+
+      const tickCount = 5;
+      let axisHtml = '';
+      for (let i = 0; i <= tickCount; i += 1) {
+        const frac = i / tickCount;
+        const x = padL + frac * chartW;
+        const tVal = minS + frac * span;
+        axisHtml += `
+          <line x1="${x.toFixed(1)}" y1="${topPad - 4}" x2="${x.toFixed(1)}" y2="${svgH - 6}" stroke="#26335d" stroke-dasharray="3,3" stroke-width="1" />
+          <text x="${x.toFixed(1)}" y="16" fill="#94a3c8" font-size="10" text-anchor="middle">${tVal.toFixed(1)}</text>
+        `;
+      }
+
+      const bars = jobs.map((j, idx) => {
+        const y = topPad + idx * rowH + 2;
+        const x = padL + ((j.start - minS) / span) * chartW;
+        const w = Math.max(4, (j.duration / span) * chartW);
+        const picked = activeSet.has(j.id);
+        const fill = picked ? '#34d399' : '#334155';
+        const textCol = picked ? '#061024' : '#cbd5e1';
+        const labelTxt = `w=${j.weight}`;
+        let barLabel = '';
+        if (w >= 48) {
+          barLabel = `<text x="${(x + 5).toFixed(1)}" y="${y + 13}" fill="${textCol}" font-size="10" font-weight="600">${escapeHtml(labelTxt)}</text>`;
+        } else if (x + w + 46 < width - padR) {
+          barLabel = `<text x="${(x + w + 4).toFixed(1)}" y="${y + 13}" fill="#94a3c8" font-size="10">${escapeHtml(labelTxt)}</text>`;
+        }
+        return `
+          <g>
+            <title>Job #${escapeHtml(j.id)}: [${escapeHtml(j.start)}, ${escapeHtml(j.finish)}) dur=${escapeHtml(j.duration)}, w=${escapeHtml(j.weight)}</title>
+            <text x="8" y="${y + 13}" fill="#94a3c8" font-size="11">Job #${escapeHtml(j.id)}</text>
+            <rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="18" rx="4" fill="${fill}" />
+            ${barLabel}
+          </g>
+        `;
+      }).join('');
+
+      document.getElementById('b-gantt').innerHTML = `
+        <svg viewBox="0 0 ${width} ${svgH}" width="100%" style="min-width: 650px;">
+          ${axisHtml}
+          ${bars}
+        </svg>
+      `;
+    }
+
+    function renderTrackBPartitioning(data) {
+      const container = document.getElementById('b-partitioning');
+      const part = data.partitioning;
+      const jobs = data.jobs || [];
+      if (!part || !part.machines || jobs.length === 0) {
+        container.innerHTML = '<p>Partitioning data unavailable.</p>';
+        return;
+      }
+
+      const jobMap = new Map(jobs.map(j => [j.id, j]));
+      const machineEntries = Object.entries(part.machines).sort((a, b) => Number(a[0]) - Number(b[0]));
+      const minS = Math.min(...jobs.map(j => j.start));
+      const maxF = Math.max(...jobs.map(j => j.finish));
+      const span = Math.max(1e-6, maxF - minS);
+
+      const width = 920;
+      const padL = 74;
+      const padR = 24;
+      const chartW = width - padL - padR;
+      const laneH = 28;
+      const topPad = 28;
+      const svgH = machineEntries.length * laneH + topPad + 12;
+      const palette = ['#38bdf8', '#34d399', '#818cf8', '#fbbf24', '#f472b6', '#2dd4bf'];
+
+      const tickCount = 5;
+      let axisHtml = '';
+      for (let i = 0; i <= tickCount; i += 1) {
+        const frac = i / tickCount;
+        const x = padL + frac * chartW;
+        const tVal = minS + frac * span;
+        axisHtml += `
+          <line x1="${x.toFixed(1)}" y1="${topPad - 4}" x2="${x.toFixed(1)}" y2="${svgH - 6}" stroke="#26335d" stroke-dasharray="3,3" stroke-width="1" />
+          <text x="${x.toFixed(1)}" y="16" fill="#94a3c8" font-size="10" text-anchor="middle">${tVal.toFixed(1)}</text>
+        `;
+      }
+
+      const lanesHtml = machineEntries.map(([machineId, jobIds], idx) => {
+        const y = topPad + idx * laneH + 4;
+        const color = palette[idx % palette.length];
+        const rects = (jobIds || []).map(jid => {
+          const j = jobMap.get(jid);
+          if (!j) return '';
+          const x = padL + ((j.start - minS) / span) * chartW;
+          const w = Math.max(4, (j.duration / span) * chartW);
+          const lbl = w >= 32 ? `<text x="${(x + 4).toFixed(1)}" y="${y + 14}" fill="#061024" font-size="10" font-weight="700">#${escapeHtml(j.id)}</text>` : '';
+          return `
+            <g>
+              <title>Host M${escapeHtml(machineId)} &middot; Job #${escapeHtml(j.id)}: [${escapeHtml(j.start)}, ${escapeHtml(j.finish)}) w=${escapeHtml(j.weight)}</title>
+              <rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="20" rx="4" fill="${color}" fill-opacity="0.9" />
+              ${lbl}
+            </g>
+          `;
+        }).join('');
+        return `
+          <text x="8" y="${y + 14}" fill="#e6ecff" font-size="11" font-weight="600">Host M${escapeHtml(machineId)}</text>
+          ${rects}
+        `;
+      }).join('');
+
+      const utilPct = part.utilization_pct ?? (Number(part.utilization || 0) * 100);
+      container.innerHTML = `
+        <div style="margin-bottom: 10px; font-size: 0.86rem; color: var(--muted);">
+          Minimum Machines Used: <strong style="color: var(--text);">${escapeHtml(part.num_machines)}</strong> &middot;
+          Max Concurrency (Depth d): <strong style="color: var(--text);">${escapeHtml(part.max_concurrency)}</strong> &middot;
+          Fleet Utilization: <strong style="color: var(--green);">${Number(utilPct).toFixed(2)}%</strong> &middot;
+          Runtime: <strong>${formatMs(part.execution_time_ms)}</strong>
+        </div>
+        <svg viewBox="0 0 ${width} ${svgH}" width="100%" style="min-width: 650px;">
+          ${axisHtml}
+          ${lanesHtml}
+        </svg>
+      `;
+    }
+
+    async function runTrackB() {
+      clearAlert('b-alert');
+      setButtonLoading('b-run-btn', true, 'Running Track B...');
+      try {
+        const payload = {
+          n: Number(document.getElementById('b-n').value),
+          distribution: document.getElementById('b-dist').value,
+          seed: Number(document.getElementById('b-seed').value),
+          unweighted: Boolean(document.getElementById('b-unweighted').checked),
+        };
+        const res = await fetch('/api/track-b', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert('b-alert', data.error || `Request failed (${res.status})`, 'error');
+          return;
+        }
+
+        lastTrackBData = data;
+        const bfOpt = document.querySelector('#b-gantt-solver option[value="brute_force"]');
+        if (bfOpt) {
+          const hasBf = (data.results || []).some(r => r.key === 'brute_force');
+          bfOpt.disabled = !hasBf;
+          if (!hasBf && document.getElementById('b-gantt-solver').value === 'brute_force') {
+            document.getElementById('b-gantt-solver').value = 'dp';
+          }
+        }
+
+        const dp = data.results.find(r => r.key === 'dp') || data.results[0];
+        const eft = data.results.find(r => r.key === 'eft') || dp;
+        const part = data.partitioning || {};
+        const partUtilPct = part.utilization_pct ?? (Number(part.utilization || 0) * 100);
+
+        document.getElementById('b-kpis').innerHTML = `
+          <div class="kpi">
+            <div class="label">Exact WIS DP Weight</div>
+            <div class="value">${Number(dp.total_weight).toFixed(2)}</div>
+            <div class="sub">${escapeHtml(dp.selected_count)} / ${escapeHtml(data.n)} jobs &middot; ${data.unweighted ? 'Unweighted' : 'Weighted'}</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Earliest Finish (EFT) Gap</div>
+            <div class="value">${Number(eft.gap_pct).toFixed(3)}%</div>
+            <div class="sub">Weight: ${Number(eft.total_weight).toFixed(2)} ${eft.matches_opt ? '(Optimal)' : ''}</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Multi-Machine Partitioning</div>
+            <div class="value">${escapeHtml(part.num_machines ?? 'N/A')} Hosts</div>
+            <div class="sub">Depth d = ${escapeHtml(part.max_concurrency ?? 'N/A')} &middot; ${Number(partUtilPct).toFixed(1)}% util</div>
+          </div>
+          <div class="kpi">
+            <div class="label">WIS DP Runtime</div>
+            <div class="value">${formatUs(dp.execution_time_ns)}</div>
+            <div class="sub">O(n log n) bisect p(j)</div>
+          </div>
+        `;
+
+        renderTrackBGantt();
+        renderTrackBPartitioning(data);
+
+        const rows = (data.results || []).map(r => `
+          <tr>
+            <td><strong>${escapeHtml(r.label)}</strong></td>
+            <td>${escapeHtml(r.selected_count)} / ${escapeHtml(data.n)}</td>
+            <td>${Number(r.total_weight).toFixed(2)}</td>
+            <td>${r.matches_opt ? '<span class="badge badge-green">Matches Optimum</span>' : `<span class="badge badge-amber">${Number(r.gap_pct).toFixed(3)}% Gap</span>`}</td>
+            <td>${formatUs(r.execution_time_ns)}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('b-solvers-table').innerHTML = `
+          <table>
+            <thead><tr><th>Algorithm</th><th>Jobs Scheduled</th><th>Total Weight</th><th>Optimality</th><th>Runtime</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+        announceStatus(`Track B completed: DP weight ${dp.total_weight}, partitioning ${part.num_machines} hosts`);
+      } catch (err) {
+        showAlert('b-alert', `Network or client error running Track B: ${err.message || err}`, 'error');
+      } finally {
+        setButtonLoading('b-run-btn', false, '');
+      }
+    }
+
+    async function runVerify() {
+      clearAlert('v-alert');
+      const box = document.getElementById('v-result');
+      box.style.display = 'block';
+      box.innerHTML = '<p style="color: var(--muted);">Running differential brute-force oracle verification...</p>';
+      setButtonLoading('v-run-btn', true, 'Verifying Oracles...');
+      try {
+        const payload = {
+          instances: Number(document.getElementById('v-inst').value),
+          max_n: Number(document.getElementById('v-maxn').value),
+          seed: Number(document.getElementById('v-seed').value),
+        };
+        const res = await fetch('/api/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert('v-alert', data.error || `Verification error (${res.status})`, 'error');
+          box.style.display = 'none';
+          return;
+        }
+
+        const allPassed = Boolean(data.passed ?? data.all_passed);
+        const trackA = data.track_a || {};
+        const trackB = data.track_b || {};
+        const trackAPassed = Boolean(trackA.passed ?? data.track_a_passed);
+        const trackBPassed = Boolean(trackB.passed ?? data.track_b_passed);
+
+        const buildDistRows = (trackLabel, byDist) => {
+          return Object.entries(byDist || {}).map(([distName, st]) => `
+            <tr>
+              <td>${escapeHtml(trackLabel)}</td>
+              <td>${escapeHtml(distName)}</td>
+              <td>${escapeHtml(st.passed ?? 0)} / ${escapeHtml(st.total ?? 0)}</td>
+              <td>${(st.failed ?? 0) === 0 ? '<span class="badge badge-green">PASS</span>' : `<span class="badge badge-red">${escapeHtml(st.failed)} FAIL</span>`}</td>
+            </tr>
+          `).join('');
+        };
+
+        const distRows = buildDistRows('Track A', trackA.by_distribution || trackA.distributions)
+          + buildDistRows('Track B', trackB.by_distribution || trackB.distributions);
+
+        const failuresHtml = (data.failures && data.failures.length > 0)
+          ? `<ul class="fail-list">${data.failures.map(f => `<li><strong>${escapeHtml(f.track)} (${escapeHtml(f.distribution)}, n=${escapeHtml(f.n)}, seed=${escapeHtml(f.seed)}):</strong> ${escapeHtml((f.errors || []).join('; '))}</li>`).join('')}</ul>`
+          : '';
+
+        box.innerHTML = `
+          <h2>Verification Result: ${allPassed ? '<span class="badge badge-green">ALL PASSED</span>' : '<span class="badge badge-red">FAILED</span>'}</h2>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="label">Total Differential Checks</div>
+              <div class="value">${escapeHtml(data.passed_checks ?? 0)} / ${escapeHtml(data.total_checks ?? 0)}</div>
+              <div class="sub">${escapeHtml(data.instances ?? data.instances_per_dist)} per dist &middot; n &le; ${escapeHtml(data.max_n)}</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Track A Oracle</div>
+              <div class="value">${trackAPassed ? 'PASS' : 'FAIL'}</div>
+              <div class="sub">${escapeHtml(trackA.passed_count ?? 0)} / ${escapeHtml(trackA.total ?? 0)} passed</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Track B Oracle</div>
+              <div class="value">${trackBPassed ? 'PASS' : 'FAIL'}</div>
+              <div class="sub">${escapeHtml(trackB.passed_count ?? 0)} / ${escapeHtml(trackB.total ?? 0)} passed</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Elapsed Time</div>
+              <div class="value">${escapeHtml(data.elapsed_ms ?? 0)} ms</div>
+              <div class="sub">Seed: ${escapeHtml(data.seed)}</div>
+            </div>
+          </div>
+          ${distRows ? `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Track</th><th>Distribution</th><th>Passed</th><th>Status</th></tr></thead>
+                <tbody>${distRows}</tbody>
+              </table>
+            </div>
+          ` : ''}
+          ${failuresHtml}
+        `;
+        announceStatus(`Oracle verification ${allPassed ? 'passed' : 'failed'}: ${data.passed_checks} of ${data.total_checks} checks passed`);
+      } catch (err) {
+        showAlert('v-alert', `Network or client error during verification: ${err.message || err}`, 'error');
+        box.style.display = 'none';
+      } finally {
+        setButtonLoading('v-run-btn', false, '');
+      }
+    }
+
+    async function loadExperiments() {
+      clearAlert('exp-alert');
+      try {
+        const res = await fetch('/api/data');
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert('exp-alert', data.error || `Failed to load experiment data (${res.status})`, 'error');
+          return;
+        }
+
+        const figures = data.figures || [];
+        const gallery = document.getElementById('figures-gallery');
+        if (figures.length === 0) {
+          gallery.innerHTML = '<div class="card"><p style="color: var(--muted); margin: 0;">No SVG figures found in paper/figures/.</p></div>';
+        } else {
+          gallery.innerHTML = figures.map(name => `
+            <div class="fig-card">
+              <h3>${escapeHtml(name)}</h3>
+              <img src="/figures/${encodeURIComponent(name)}" alt="${escapeHtml(name)}" loading="lazy" />
+            </div>
+          `).join('');
+        }
+
+        const summary = data.summary || {};
+        const scalingData = data.scaling || {};
+        const kpis = [];
+
+        if (summary.metadata) {
+          const seedsCount = summary.metadata.seeds_count ?? summary.metadata.num_seeds ?? 'N/A';
+          kpis.push(`
+            <div class="kpi">
+              <div class="label">Seeds per Configuration</div>
+              <div class="value">${escapeHtml(seedsCount)}</div>
+              <div class="sub">${summary.metadata.quick_mode ? 'Quick Mode' : 'Full Multi-Seed Suite'}</div>
+            </div>
+          `);
+        }
+
+        const sigTestsA = summary.track_a_significance_tests || {};
+        const strongSigKey = sigTestsA.strongly_correlated_vs_uncorrelated_n1000
+          ? 'strongly_correlated_vs_uncorrelated_n1000'
+          : Object.keys(sigTestsA).find(k => k.startsWith('strongly_correlated_vs_uncorrelated'));
+        if (strongSigKey && sigTestsA[strongSigKey] && sigTestsA[strongSigKey].modified_greedy) {
+          const pt = sigTestsA[strongSigKey].modified_greedy.paired_t_test || {};
+          kpis.push(`
+            <div class="kpi">
+              <div class="label">Track A Paired t-Test (Strong vs Uncorr)</div>
+              <div class="value">p = ${escapeHtml(formatPValue(pt.p_value))}</div>
+              <div class="sub">t = ${Number(pt.t_stat ?? 0).toFixed(3)}, df = ${escapeHtml(pt.df ?? 'N/A')}</div>
+            </div>
+          `);
+        }
+
+        const sigTestsB = summary.track_b_significance_tests || {};
+        const bSigKey = sigTestsB.eft_vs_est_uniform_n1000
+          ? 'eft_vs_est_uniform_n1000'
+          : Object.keys(sigTestsB)[0];
+        if (bSigKey && sigTestsB[bSigKey] && sigTestsB[bSigKey].paired_t_test) {
+          const ptB = sigTestsB[bSigKey].paired_t_test;
+          kpis.push(`
+            <div class="kpi">
+              <div class="label">Track B Paired t-Test (${escapeHtml(bSigKey)})</div>
+              <div class="value">p = ${escapeHtml(formatPValue(ptB.p_value))}</div>
+              <div class="sub">t = ${Number(ptB.t_stat ?? 0).toFixed(3)}, df = ${escapeHtml(ptB.df ?? 'N/A')}</div>
+            </div>
+          `);
+        }
+
+        const benchMap = scalingData.benchmarks || {};
+        kpis.push(`
+          <div class="kpi">
+            <div class="label">Benchmarks &amp; Figures</div>
+            <div class="value">${Object.keys(benchMap).length} Sweeps</div>
+            <div class="sub">${figures.length} Canonical SVGs</div>
+          </div>
+        `);
+        document.getElementById('exp-summary').innerHTML = kpis.join('');
+
+        // Scaling curve-fit table
+        const fitRows = Object.entries(benchMap)
+          .filter(([, entry]) => entry && entry.curve_fit)
+          .map(([key, entry]) => {
+            const cf = entry.curve_fit;
+            const ms = entry.measurements || [];
+            const rangeText = ms.length > 0
+              ? `${ms[0].parameter_name}: ${ms[0].parameter_value} .. ${ms[ms.length - 1].parameter_value}`
+              : 'N/A';
+            return `
+              <tr>
+                <td><strong>${escapeHtml(entry.name || key)}</strong></td>
+                <td>${escapeHtml(cf.model_name || 'N/A')}</td>
+                <td class="mono">${escapeHtml(cf.formula || 'N/A')}</td>
+                <td>${cf.empirical_exponent != null ? Number(cf.empirical_exponent).toFixed(3) : 'N/A'}</td>
+                <td>${cf.r_squared != null ? Number(cf.r_squared).toFixed(4) : 'N/A'}</td>
+                <td>${cf.rmse != null ? Number(cf.rmse).toExponential(2) : 'N/A'}</td>
+                <td>${escapeHtml(rangeText)}</td>
+              </tr>
+            `;
+          }).join('');
+
+        document.getElementById('exp-scaling-table').innerHTML = fitRows
+          ? `<table><thead><tr><th>Benchmark</th><th>Model</th><th>Fitted Formula</th><th>Exponent</th><th>R&sup2;</th><th>RMSE</th><th>Range</th></tr></thead><tbody>${fitRows}</tbody></table>`
+          : '<p style="color: var(--muted); margin: 0;">No scaling curve-fit data available.</p>';
+
+        // Track A summary table
+        const trackACorr = summary.track_a_correlation_summary || {};
+        const trackARows = Object.entries(trackACorr).map(([distName, sizesObj]) => {
+          const sizeKeys = Object.keys(sizesObj || {}).sort((a, b) => Number(a) - Number(b));
+          const maxKey = sizeKeys[sizeKeys.length - 1];
+          const algos = maxKey ? sizesObj[maxKey] : {};
+          const mod = algos.modified_greedy || {};
+          const dens = algos.density_greedy || {};
+          const frac = algos.fractional || {};
+          return `
+            <tr>
+              <td><strong>${escapeHtml(distName)}</strong> (n=${escapeHtml(maxKey || '?')})</td>
+              <td>${Number(mod.mean_pct_gap ?? 0).toFixed(3)}% &plusmn; ${Number(mod.std_pct_gap ?? 0).toFixed(3)}%</td>
+              <td>${Number(dens.mean_pct_gap ?? 0).toFixed(3)}%</td>
+              <td>${(Number(mod.exact_match_rate ?? 0) * 100).toFixed(1)}%</td>
+              <td>${Number(frac.mean_pct_gap ?? 0).toFixed(3)}%</td>
+            </tr>
+          `;
+        }).join('');
+
+        document.getElementById('exp-track-a-table').innerHTML = trackARows
+          ? `<table><thead><tr><th>Distribution</th><th>Mod Greedy Gap</th><th>Density Gap</th><th>Mod Exact Rate</th><th>LP Gap</th></tr></thead><tbody>${trackARows}</tbody></table>`
+          : '<p style="color: var(--muted); margin: 0;">Track A summary unavailable.</p>';
+
+        // Track B summary table
+        const trackBCorr = summary.track_b_greedy_summary || {};
+        const preferredRules = ['eft', 'mwf', 'sdf', 'density', 'est'];
+        const presentRules = preferredRules.filter(rule =>
+          Object.values(trackBCorr).some(sizesObj => {
+            const sizeKeys = Object.keys(sizesObj || {}).sort((a, b) => Number(a) - Number(b));
+            const maxKey = sizeKeys[sizeKeys.length - 1];
+            return maxKey && sizesObj[maxKey] && sizesObj[maxKey][rule];
+          })
+        );
+
+        const trackBHeaders = presentRules.map(r => `<th>${escapeHtml(r.toUpperCase())} Gap / Exact</th>`).join('');
+        const trackBRows = Object.entries(trackBCorr).map(([workload, sizesObj]) => {
+          const sizeKeys = Object.keys(sizesObj || {}).sort((a, b) => Number(a) - Number(b));
+          const maxKey = sizeKeys[sizeKeys.length - 1];
+          const algos = maxKey ? sizesObj[maxKey] : {};
+          const cells = presentRules.map(rule => {
+            const st = algos[rule];
+            if (!st) return '<td>N/A</td>';
+            return `<td>${Number(st.mean_pct_gap ?? 0).toFixed(2)}% (${(Number(st.exact_match_rate ?? 0) * 100).toFixed(0)}%)</td>`;
+          }).join('');
+          return `<tr><td><strong>${escapeHtml(workload)}</strong> (n=${escapeHtml(maxKey || '?')})</td>${cells}</tr>`;
+        }).join('');
+
+        document.getElementById('exp-track-b-table').innerHTML = trackBRows
+          ? `<table><thead><tr><th>Workload</th>${trackBHeaders}</tr></thead><tbody>${trackBRows}</tbody></table>`
+          : '<p style="color: var(--muted); margin: 0;">Track B summary unavailable.</p>';
+      } catch (err) {
+        showAlert('exp-alert', `Network or client error loading experiment data: ${err.message || err}`, 'error');
+      }
+    }
+
+    initTabKeyboard();
+    runTrackA();
+    runTrackB();
+    loadExperiments();
+  </script>
+</body>
+</html>
